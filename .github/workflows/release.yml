@@ -1,0 +1,66 @@
+name: release
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+env:
+  SCRCPY_VERSION: "5.0.1"   # NOTE: check the asset names below against the scrcpy release page
+
+jobs:
+  linux:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: System deps
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libgtk-3-dev librsvg2-dev libayatana-appindicator3-dev libssl-dev patchelf
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Tauri CLI
+        run: cargo install tauri-cli --version "^2" --locked
+      - name: Download scrcpy
+        run: |
+          curl -fL -o s.tgz "https://github.com/Genymobile/scrcpy/releases/download/v${SCRCPY_VERSION}/scrcpy-linux-x86_64-v${SCRCPY_VERSION}.tar.gz"
+          mkdir s && tar -xzf s.tgz -C s --strip-components=1
+          mkdir -p src-tauri/bin/linux
+          cp s/scrcpy s/adb s/scrcpy-server src-tauri/bin/linux/
+          cp s/*.png src-tauri/bin/linux/ 2>/dev/null || true
+      - name: Build
+        working-directory: src-tauri
+        run: |
+          cargo tauri icon ../assets/icon.png
+          cargo tauri build --no-bundle
+      - name: Installer
+        run: bash make-installer.sh
+      - uses: actions/upload-artifact@v4
+        with: { name: linux-installer, path: scrcpy-deck-installer.run }
+
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Tauri CLI
+        run: cargo install tauri-cli --version "^2" --locked
+      - name: Download scrcpy
+        shell: bash
+        run: curl -fL -o src-tauri/bin/windows/scrcpy-pack.zip "https://github.com/Genymobile/scrcpy/releases/download/v${SCRCPY_VERSION}/scrcpy-win64-v${SCRCPY_VERSION}.zip"
+      - name: Build
+        working-directory: src-tauri
+        run: |
+          cargo tauri icon ../assets/icon.png
+          cargo tauri build --no-bundle
+      - uses: actions/upload-artifact@v4
+        with: { name: windows-exe, path: src-tauri/target/release/scrcpy-deck.exe }
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/')
+    needs: [linux, windows]
+    runs-on: ubuntu-latest
+    permissions: { contents: write }
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { path: dist, merge-multiple: true }
+      - uses: softprops/action-gh-release@v2
+        with: { files: "dist/*" }
