@@ -5,7 +5,7 @@ A neobrutalist GUI launcher for [scrcpy](https://github.com/Genymobile/scrcpy). 
 > Scrcpy Deck opens the normal scrcpy window; it does not embed the screen. It is a launcher and controller, not a replacement for scrcpy.
 > Not affiliated with Genymobile / the scrcpy project.
 
-**Status: early (0.1.0).** Developed against scrcpy **5.0.1**.
+**Status: early (0.1.1).** Developed against scrcpy **5.0.1**.
 
 | Platform | Status |
 |---|---|
@@ -39,6 +39,11 @@ A neobrutalist GUI launcher for [scrcpy](https://github.com/Genymobile/scrcpy). 
 It installs per-user to `~/.local/share/scrcpy-deck/` with no root needed for the app itself. Uninstall: `./scrcpy-deck-installer.run --uninstall`.
 
 If double-click does nothing, make the file executable (right-click, Properties, Permissions) or run it from a terminal.
+
+### Linux (AppImage)
+1. Get the `.AppImage` file from the [Releases](../../releases) page.
+2. Make it executable and run it: `chmod +x scrcpy-deck_*.AppImage && ./scrcpy-deck_*.AppImage` (use the exact file name you downloaded).
+3. AppImage needs FUSE: on Ubuntu 22.04+ install it first with `sudo apt install libfuse2`.
 
 ### Windows
 1. Get `scrcpy-deck.exe` from [Releases](../../releases).
