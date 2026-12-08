@@ -12,6 +12,7 @@
   "bundle": {
     "active": true,
     "targets": "all",
+    "icon": ["../assets/icon.png"],
     "resources": ["bin/**/*"]
   }
 }
