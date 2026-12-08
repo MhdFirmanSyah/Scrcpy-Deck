@@ -48,7 +48,7 @@ If double-click does nothing, make the file executable (right-click, Properties,
 
 ### Linux (AppImage)
 1. Get the `.AppImage` file from the [Releases](../../releases) page.
-2. Make it executable and run it: `chmod +x scrcpy-deck_*.AppImage && ./scrcpy-deck_*.AppImage` (use the exact file name you downloaded).
+2. Make it executable and run it: `chmod +x Scrcpy.Deck_0.1.1_amd64.AppImage && ./Scrcpy.Deck_0.1.1_amd64.AppImage`
 3. AppImage needs FUSE: on Ubuntu 22.04+ install it first with `sudo apt install libfuse2`.
 
 ### Windows
