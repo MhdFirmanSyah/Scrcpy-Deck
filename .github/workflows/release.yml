@@ -31,10 +31,15 @@ jobs:
         run: |
           cargo tauri icon ../assets/icon.png
           cargo tauri build --no-bundle
+      - name: AppImage
+        working-directory: src-tauri
+        run: cargo tauri bundle --bundles appimage
       - name: Installer
         run: bash make-installer.sh
       - uses: actions/upload-artifact@v4
         with: { name: linux-installer, path: scrcpy-deck-installer.run }
+      - uses: actions/upload-artifact@v4
+        with: { name: linux-appimage, path: src-tauri/target/release/bundle/appimage/*.AppImage }
 
   windows:
     runs-on: windows-latest
