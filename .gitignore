@@ -1,0 +1,14 @@
+target/
+node_modules/
+*.run
+*.exe
+*.AppImage
+*.deb
+*.rpm
+*.msi
+src-tauri/gen/
+# binaries scrcpy/adb jangan di-commit (diunduh saat build / disalin manual)
+src-tauri/bin/linux/*
+src-tauri/bin/windows/*
+!src-tauri/bin/linux/.gitkeep
+!src-tauri/bin/windows/.gitkeep
