@@ -13,6 +13,12 @@ A neobrutalist GUI launcher for [scrcpy](https://github.com/Genymobile/scrcpy). 
 | Windows 10/11 | Code written, **not yet tested on real hardware**. Reports welcome. |
 | macOS | Not supported. |
 
+## Screenshots
+
+![Main window](assets/screenshots/main-window.png)
+
+![All options](assets/screenshots/all-options.png)
+
 ## Features
 - **~100 scrcpy options** in 8 tabs: Video, Audio, Control, Window, Record, Camera, Connection, Misc. The option list was verified against the scrcpy 5.0.1 man page.
 - **Live command preview** with one-click copy.
