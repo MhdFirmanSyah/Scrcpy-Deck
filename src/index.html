@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scrcpy Deck</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#e6e0ff;--card:#fff;--tx:#0b0b12;--line:#0b0b12;--violet:#6b3dff;--lime:#c8ff3d;--pink:#ff4fa3;--cyan:#3be3ff;--mute:#4b4766;--grid:rgba(11,11,18,.08);--sh:5px 5px 0 var(--line);--sans:"Space Grotesk",system-ui,sans-serif;--mono:"JetBrains Mono",ui-monospace,Consolas,monospace}
+:root[data-theme=dark]{--paper:#110d1f;--card:#1c1731;--tx:#f4f0ff;--line:#f4f0ff;--mute:#a79fc9;--grid:rgba(244,240,255,.07)}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:var(--sans);color:var(--tx);background:var(--paper);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:28px 28px;padding-bottom:250px}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--violet);outline-offset:2px}
+header{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:16px 22px;border-bottom:3px solid var(--line);background:var(--lime);color:#0b0b12}
+h1{margin:0;font-size:26px;letter-spacing:-.5px;background:#0b0b12;color:var(--lime);padding:2px 12px;transform:rotate(-1.5deg)}
+.sp{flex:1}
+.box{background:var(--card);border:3px solid var(--line);box-shadow:var(--sh)}
+.btn{cursor:pointer;background:var(--card);border:3px solid var(--line);padding:8px 14px;font-weight:700;box-shadow:3px 3px 0 var(--line);transition:transform .08s,box-shadow .08s}
+.btn:hover{transform:translate(-1px,-1px);box-shadow:5px 5px 0 var(--line)}
+.btn:active{transform:translate(3px,3px);box-shadow:0 0 0 var(--line)}
+.btn.v{background:var(--violet);color:#fff}.btn.p{background:var(--pink);color:#0b0b12}.btn.l{background:var(--lime);color:#0b0b12}.btn.c{background:var(--cyan);color:#0b0b12}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.inp{width:100%;background:var(--paper);border:3px solid var(--line);padding:7px 9px;font-family:var(--mono);font-size:13px;min-width:0}
+.ver{display:flex;align-items:center;gap:8px;font-weight:700}.ver .inp{width:80px;background:#fff;color:#0b0b12}
+main{display:grid;grid-template-columns:320px 1fr;gap:24px;padding:24px 22px;align-items:start}
+aside{display:grid;gap:22px}
+.panel{padding:14px}
+.panel h2{margin:0 0 10px;font-size:18px;display:inline-block;background:var(--cyan);color:#0b0b12;padding:1px 8px;border:3px solid var(--line)}
+.panel.pk h2{background:var(--pink)}.panel.vi h2{background:var(--lime)}
+.dev{display:flex;gap:8px;align-items:center;padding:8px;border:3px solid var(--line);margin-bottom:8px;cursor:pointer;background:var(--paper)}
+.dev.sel{background:var(--violet);color:#fff}
+.dot{width:12px;height:12px;border:2px solid var(--line);background:var(--lime);flex:none}
+.dev small{display:block;font-family:var(--mono);opacity:.8;font-size:11px}
+.row{display:flex;gap:8px;margin-top:8px}.row>*{flex:1}
+.mini{font-size:12px;color:var(--mute);margin:8px 0 0}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.tab{cursor:pointer;border:3px solid var(--line);background:var(--card);padding:6px 14px;font-weight:700;box-shadow:3px 3px 0 var(--line)}
+.tab[aria-selected=true]{background:var(--violet);color:#fff;transform:translate(2px,2px);box-shadow:1px 1px 0 var(--line)}
+.tab i{font-style:normal;font-family:var(--mono);font-size:11px;margin-left:6px;background:var(--lime);color:#0b0b12;padding:0 5px;border:2px solid var(--line)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:18px}
+.opt{padding:12px;display:grid;gap:8px;position:relative}
+.opt.on{background:var(--lime);color:#0b0b12}.opt.on .inp{background:#fff;color:#0b0b12}.opt.on .fl,.opt.on .hint{color:#2a2640}
+.opt.off{opacity:.45}
+.top{display:flex;gap:10px;align-items:center}
+.sw{appearance:none;width:44px;height:24px;border:3px solid var(--line);background:var(--paper);position:relative;cursor:pointer;flex:none;margin:0}
+.sw::after{content:"";position:absolute;top:1px;left:1px;width:14px;height:14px;background:var(--line);transition:left .1s}
+.sw:checked{background:var(--pink)}.sw:checked::after{left:21px}
+.lbl{font-weight:700;line-height:1.1}
+.fl{font-family:var(--mono);font-size:11px;color:var(--mute);word-break:break-all}
+.hint{font-size:12px;color:var(--mute)}
+.badge{position:absolute;right:-3px;top:-3px;background:var(--pink);color:#0b0b12;border:3px solid var(--line);font:700 10px var(--mono);padding:1px 5px}
+.empty{padding:30px;text-align:center;font-weight:700}
+.dock{position:fixed;left:0;right:0;bottom:0;padding:14px 22px 16px;background:var(--paper);border-top:3px solid var(--line);z-index:5}
+.holo{padding:4px;background:linear-gradient(120deg,var(--cyan),var(--violet),var(--pink),var(--lime),var(--cyan));background-size:300% 300%;animation:hs 8s linear infinite;border:3px solid var(--line);box-shadow:var(--sh)}
+@keyframes hs{to{background-position:300% 0}}
+.cmd{background:#0b0b12;color:var(--lime);font-family:var(--mono);font-size:14px;padding:12px 14px;min-height:50px;max-height:90px;overflow:auto;word-break:break-all}
+.cmd b{color:var(--cyan)}.cmd u{text-decoration:none;color:#fff}
+.bar{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;align-items:center}
+.bar .inp{flex:1;min-width:200px}
+.warn{font-size:12px;font-weight:700;color:var(--pink);margin-top:8px}
+.log{display:none;margin-top:10px;background:#0b0b12;color:#d7ffa0;font:12px var(--mono);padding:10px;height:110px;overflow:auto;white-space:pre-wrap;border:3px solid var(--line)}
+.log.show{display:block}
+@media(max-width:900px){main{grid-template-columns:1fr}body{padding-bottom:300px}}
+@media(prefers-reduced-motion:reduce){.holo{animation:none}.btn,.sw::after{transition:none}}
+</style>
+</head>
+<body>
+<header>
+  <h1>SCRCPY//DECK</h1>
+  <span id="mode" class="btn" style="box-shadow:none;cursor:default"></span>
+  <div class="sp"></div>
+  <label class="ver">scrcpy versi <input id="ver" class="inp" value="5.0"></label>
+  <button class="btn" id="theme">Dark / Light</button>
+</header>
+
+<main>
+<aside>
+  <section class="box panel">
+    <h2>Device</h2>
+    <div id="devs"></div>
+    <div class="row"><button class="btn c" id="refresh">Refresh</button><button class="btn" id="tcpip">Enable TCP/IP</button></div>
+    <div class="row"><input class="inp" id="addr" placeholder="192.168.1.20:5555"><button class="btn l" id="connect">Connect</button></div>
+    <div class="row"><input class="inp" id="paddr" placeholder="pair ip:port"><input class="inp" id="pcode" placeholder="kode"></div>
+    <div class="row"><button class="btn p" id="pair">Pair wireless</button></div>
+    <p class="mini">Tools: list isi device untuk dipakai di opsi encoder, display, camera, app.</p>
+    <div class="row"><button class="btn" data-list="encoders">Encoders</button><button class="btn" data-list="displays">Displays</button></div>
+    <div class="row"><button class="btn" data-list="cameras">Cameras</button><button class="btn" data-list="camera-sizes">Camera sizes</button></div>
+    <div class="row"><button class="btn" data-list="apps">Apps</button></div>
+  </section>
+  <section class="box panel pk">
+    <h2>Profile</h2>
+    <select id="plist" class="inp"></select>
+    <div class="row"><button class="btn l" id="pload">Load</button><button class="btn" id="pdel">Delete</button></div>
+    <div class="row"><input class="inp" id="pname" placeholder="nama profile"><button class="btn v" id="psave">Save</button></div>
+  </section>
+  <section class="box panel vi">
+    <h2>Import</h2>
+    <input class="inp" id="imp" placeholder="tempel command scrcpy di sini">
+    <div class="row"><button class="btn c" id="impgo">Parse command</button><button class="btn" id="reset">Reset</button></div>
+  </section>
+</aside>
+
+<section>
+  <input class="inp" id="q" placeholder="Cari opsi: bitrate, audio, camera..." style="margin-bottom:16px;padding:11px">
+  <div class="tabs" id="tabs" role="tablist"></div>
+  <div class="grid" id="grid"></div>
+</section>
+</main>
+
+<div class="dock">
+  <div class="holo"><div class="cmd" id="cmd"></div></div>
+  <div class="warn" id="warn"></div>
+  <div class="bar">
+    <button class="btn l" id="launch">Launch</button>
+    <button class="btn p" id="stop">Stop</button>
+    <button class="btn v" id="copy">Copy command</button>
+    <button class="btn" id="logt">Log</button>
+  </div>
+  <div class="log" id="log"></div>
+</div>
+
+<script>
+// ---------- SCHEMA: cat|flag|type(b,n,t,s)|label|hint|placeholder-or-choices|minVersion ----------
+const O=("video|max-size|n|Max resolution|Batasi lebar dan tinggi (px)|1920|1.0\n"+
+"video|video-bit-rate|t|Video bitrate|Suffix K atau M, contoh 8M|8M|1.0\n"+
+"video|max-fps|n|Max FPS||60|1.0\n"+
+"video|video-codec|s|Video codec|vp8 dan vp9 butuh 4.1+|h264,h265,av1,vp8,vp9|2.0\n"+
+"video|video-encoder|t|Video encoder|Nama dari tombol Encoders|c2.qti.avc.encoder|2.0\n"+
+"video|video-buffer|n|Video buffer (ms)|Lebih stabil, lebih delay|50|3.0\n"+
+"video|video-codec-options|t|Codec options|key[:type]=value,...|i-frame-interval=5|2.0\n"+
+"video|ignore-video-encoder-constraints|b|Abaikan constraint encoder|Dipakai kalau kapabilitas encoder salah||4.1\n"+
+"video|min-size-alignment|s|Min size alignment|Kelipatan lebar dan tinggi video|1,2,4,8,16|4.0\n"+
+"video|hwdec|s|Hardware decoding|Decoder di PC, default auto|auto,disabled,vaapi,d3d11va,videotoolbox|5.0\n"+
+"video|crop|t|Crop|width:height:x:y|1224:1440:0:0|1.0\n"+
+"video|angle|n|Rotasi bebas|Derajat, searah jarum jam|90|3.0\n"+
+"video|capture-orientation|s|Capture orientation|Awali @ untuk mengunci|0,90,180,270,flip0,flip90,flip180,flip270,@0,@90,@180,@270|3.0\n"+
+"video|display-orientation|s|Display orientation||0,90,180,270,flip0,flip90,flip180,flip270|2.0\n"+
+"video|record-orientation|s|Record orientation||0,90,180,270|2.0\n"+
+"video|orientation|s|Orientation (display + record)||0,90,180,270,flip0,flip90,flip180,flip270|3.0\n"+
+"video|video-source|s|Video source|Camera butuh Android 12+|display,camera|2.2\n"+
+"video|display-id|n|Display ID|Dari tombol Displays|0|2.0\n"+
+"video|new-display|t|Virtual display|WxH/dpi, kosong = ukuran main display|1920x1080/420|3.0\n"+
+"video|flex-display|b|Flex display (-x)|VD ikut berubah saat window di-resize||4.0\n"+
+"video|no-vd-destroy-content|b|Pertahankan isi VD|Saat VD ditutup||3.0\n"+
+"video|no-vd-system-decorations|b|Sembunyikan dekorasi VD|||3.0\n"+
+"video|no-video|b|Matikan video|||2.1\n"+
+"video|no-video-playback|b|Jangan tampilkan video|Tetap bisa record||2.1\n"+
+"video|render-driver|s|Render driver||direct3d,opengl,opengles2,opengles,metal,software|1.0\n"+
+"video|render-fit|s|Render fit|Default letterbox, unscaled bila flex display|letterbox,stretched,unscaled|4.0\n"+
+"video|no-mipmaps|b|Matikan mipmaps|||2.0\n"+
+"audio|no-audio|b|Matikan audio|||2.0\n"+
+"audio|audio-source|s|Audio source||output,playback,mic,mic-unprocessed,mic-camcorder,mic-voice-recognition,mic-voice-communication,voice-call,voice-call-uplink,voice-call-downlink,voice-performance|2.0\n"+
+"audio|audio-codec|s|Audio codec||opus,aac,flac,raw|2.0\n"+
+"audio|audio-bit-rate|t|Audio bitrate|Contoh 128K|128K|2.0\n"+
+"audio|audio-buffer|n|Audio buffer (ms)||50|2.0\n"+
+"audio|audio-output-buffer|n|Output buffer (ms)|Buffer SDL, jangan diubah tanpa alasan|5|2.0\n"+
+"audio|audio-encoder|t|Audio encoder|Dari tombol Encoders|c2.android.opus.encoder|2.0\n"+
+"audio|audio-codec-options|t|Audio codec options|key[:type]=value,...||2.0\n"+
+"audio|audio-dup|b|Duplikasi audio|Tetap bunyi di HP, butuh source playback||2.6\n"+
+"audio|no-audio-playback|b|Jangan putar audio|||2.0\n"+
+"audio|require-audio|b|Wajib ada audio|Gagal kalau capture audio error||2.0\n"+
+"control|no-control|b|Read-only|Mirror tanpa kontrol||1.0\n"+
+"control|no-playback|b|Tanpa playback|Tanpa video dan audio di PC||2.0\n"+
+"control|turn-screen-off|b|Matikan layar HP|||1.0\n"+
+"control|stay-awake|b|Stay awake|Selama dicolok||1.0\n"+
+"control|keep-active|b|Keep active|Simulasi aktivitas supaya layar tetap nyala||4.0\n"+
+"control|show-touches|b|Tampilkan sentuhan|||1.0\n"+
+"control|power-off-on-close|b|Matikan layar saat ditutup|||1.0\n"+
+"control|no-power-on|b|Jangan nyalakan HP|||1.0\n"+
+"control|screen-off-timeout|n|Screen off timeout (detik)||300|3.0\n"+
+"control|keyboard|s|Mode keyboard||sdk,uhid,aoa,disabled|1.24\n"+
+"control|mouse|s|Mode mouse||sdk,uhid,aoa,disabled|1.24\n"+
+"control|gamepad|s|Mode gamepad||uhid,aoa,disabled|2.7\n"+
+"control|mouse-bind|t|Mouse bind|Satu atau dua urutan 4 karakter (+ teruskan, - abaikan, b, h, ...), lihat man page|bhsn:++++|2.6\n"+
+"control|shortcut-mod|t|Shortcut modifier|lctrl, rctrl, lalt, ralt, lsuper, rsuper dipisah koma|lalt,lsuper|1.0\n"+
+"control|legacy-paste|b|Legacy paste|||1.0\n"+
+"control|no-key-repeat|b|Tanpa key repeat|||1.0\n"+
+"control|no-clipboard-autosync|b|Matikan sinkron clipboard|||1.0\n"+
+"control|prefer-text|b|Prefer text|Huruf dikirim sebagai teks||1.0\n"+
+"control|raw-key-events|b|Raw key events|||1.0\n"+
+"control|no-mouse-hover|b|Tanpa mouse hover|||2.6\n"+
+"control|start-app|t|Mulai aplikasi|Package name, awali ? untuk cari nama|org.mozilla.firefox|2.0\n"+
+"control|push-target|t|Target push file|Tujuan drag and drop file|/sdcard/Download/|1.0\n"+
+"window|window-title|t|Judul window||My Phone|1.0\n"+
+"window|window-x|n|Posisi X|||1.0\n"+
+"window|window-y|n|Posisi Y|||1.0\n"+
+"window|window-width|n|Lebar window|||1.0\n"+
+"window|window-height|n|Tinggi window|||1.0\n"+
+"window|window-borderless|b|Tanpa border|||1.0\n"+
+"window|always-on-top|b|Always on top|||1.0\n"+
+"window|fullscreen|b|Fullscreen|||1.0\n"+
+"window|no-window|b|Tanpa window|Cocok untuk record atau v4l2||2.0\n"+
+"window|no-window-aspect-ratio-lock|b|Matikan kunci aspect ratio|||4.0\n"+
+"window|background-color|t|Warna background|#RGB atau #RRGGBB|#222222|4.0\n"+
+"window|disable-screensaver|b|Matikan screensaver PC|||1.0\n"+
+"window|display-ime-policy|s|IME policy||local,fallback,hide|3.0\n"+
+"record|record|t|File rekaman|Path output, format dari ekstensi|out.mp4|1.0\n"+
+"record|record-format|s|Format rekaman||mp4,mkv,m4a,mka,opus,aac,flac,wav|1.0\n"+
+"record|time-limit|n|Batas waktu (detik)||60|1.0\n"+
+"record|v4l2-sink|t|V4L2 sink|Linux saja, webcam virtual|/dev/video2|1.0\n"+
+"record|v4l2-buffer|n|V4L2 buffer (ms)||100|1.0\n"+
+"camera|camera-id|t|Camera ID|Dari tombol Cameras|0|2.2\n"+
+"camera|camera-facing|s|Camera facing||front,back,external|2.2\n"+
+"camera|camera-size|t|Camera size|Dari tombol Camera sizes|1920x1080|2.2\n"+
+"camera|camera-ar|t|Aspect ratio|sensor, 4:3, atau 1.6|4:3|2.2\n"+
+"camera|camera-fps|n|Camera FPS||30|2.2\n"+
+"camera|camera-high-speed|b|High speed mode|||2.2\n"+
+"camera|camera-torch|b|Nyalakan torch|Saat kamera mulai||4.0\n"+
+"camera|camera-zoom|t|Zoom awal||1.5|4.0\n"+
+"connect|tcpip|t|Connect TCP/IP|Kosong = deteksi IP otomatis. Awali + untuk paksa reconnect|192.168.1.20:5555|1.22\n"+
+"connect|select-usb|b|Pilih device USB|||1.0\n"+
+"connect|select-tcpip|b|Pilih device TCP/IP|||1.0\n"+
+"connect|otg|b|Mode OTG|Keyboard dan mouse fisik tanpa mirror||2.0\n"+
+"connect|tunnel-host|t|Tunnel host|||1.0\n"+
+"connect|tunnel-port|n|Tunnel port|||1.0\n"+
+"connect|force-adb-forward|b|Paksa adb forward|||1.0\n"+
+"connect|kill-adb-on-close|b|Kill adb saat tutup|||1.0\n"+
+"connect|port|t|Port range|Default 27183:27199|27183:27199|1.0\n"+
+"misc|verbosity|s|Verbosity||verbose,debug,info,warn,error|1.0\n"+
+"misc|print-fps|b|Cetak FPS|||1.0\n"+
+"misc|no-cleanup|b|Tanpa cleanup|||1.0\n"+
+"misc|no-downsize-on-error|b|Jangan turunkan resolusi saat error|||1.22\n"+
+"misc|no-terminal-title|b|Jangan ubah judul terminal|||4.1\n"+
+"misc|pause-on-exit|s|Pause on exit|Menunggu Enter di terminal, jarang berguna di GUI|true,false,if-error|4.1").split("\n").map(l=>{const a=l.split("|");return{cat:a[0],flag:a[1],type:a[2],label:a[3],hint:a[4],ph:a[5],min:parseFloat(a[6]),choices:a[2]==="s"?a[5].split(","):null}});
+const CATS={video:"Video",audio:"Audio",control:"Control",window:"Window",record:"Record",camera:"Camera",connect:"Connection",misc:"Misc"};
+const RULES=[["no-control","keyboard","keyboard/mouse tidak berguna bersama no-control"],["no-control","mouse","keyboard/mouse tidak berguna bersama no-control"],["no-video","max-size","opsi video tidak dipakai saat no-video"],["no-audio","audio-codec","opsi audio tidak dipakai saat no-audio"],["no-window","fullscreen","fullscreen tidak berguna tanpa window"],["otg","max-size","OTG tidak memakai opsi mirror"],["video-source","display-id","display-id hanya untuk video-source=display"],["turn-screen-off","no-control","turn-screen-off butuh control aktif"]];
+
+// ---------- STATE ----------
+const T=window.__TAURI__, $=s=>document.querySelector(s);
+let st={on:{},val:{}},cat="video",dev="",devices=[];
+const by=Object.fromEntries(O.map(o=>[o.flag,o]));
+const ver=()=>parseFloat($("#ver").value)||0;
+const ok=o=>o.min<=ver();
+const q=a=>/[\s"]/.test(a)?'"'+a.replace(/"/g,'\\"')+'"':a;
+
+function args(){
+  const r=[];
+  O.forEach(o=>{
+    if(!st.on[o.flag]||!ok(o))return;
+    const v=(st.val[o.flag]||"").trim();
+    if(o.type==="b")r.push("--"+o.flag);
+    else if(v)r.push("--"+o.flag+"="+q(v));
+    else if(o.flag==="new-display"||o.flag==="tcpip")r.push("--"+o.flag);
+  });
+  return dev?["-s",dev,...r]:r;
+}
+function conflicts(){
+  const w=[];
+  RULES.forEach(([a,b,m])=>{if(st.on[a]&&st.on[b]&&!w.includes(m))w.push(m)});
+  if(st.on["no-window"]&&!st.on.record&&!st.on["v4l2-sink"])w.push("no-window tanpa record/v4l2: tidak ada output yang terlihat");
+  return w;
+}
+function paint(){
+  const a=args();
+  $("#cmd").innerHTML="<b>$</b> <u>scrcpy</u> "+(a.join(" ")||"");
+  $("#warn").textContent=conflicts().join(" | ");
+  document.querySelectorAll(".tab i").forEach(i=>{i.textContent=O.filter(o=>o.cat===i.dataset.c&&st.on[o.flag]).length});
+}
+function render(){
+  const s=$("#q").value.toLowerCase().trim();
+  $("#tabs").innerHTML=Object.entries(CATS).map(([k,v])=>`<button class="tab" role="tab" data-c="${k}" aria-selected="${!s&&k===cat}">${v}<i data-c="${k}">0</i></button>`).join("");
+  const list=O.filter(o=>s?(o.flag+o.label+(o.hint||"")).toLowerCase().includes(s):o.cat===cat);
+  $("#grid").innerHTML=list.length?"":'<div class="box empty">Tidak ada opsi yang cocok. Coba kata kunci lain.</div>';
+  list.forEach(o=>{
+    const d=document.createElement("div");
+    d.className="box opt"+(st.on[o.flag]?" on":"")+(ok(o)?"":" off");
+    let inp="";
+    const v=(st.val[o.flag]||"").replace(/"/g,"&quot;");
+    if(o.type==="s")inp=`<select class="inp" data-f="${o.flag}"><option value="">(pilih)</option>${o.choices.map(c=>`<option${v===c?" selected":""}>${c}</option>`).join("")}</select>`;
+    else if(o.type!=="b")inp=`<input class="inp" data-f="${o.flag}" type="${o.type==="n"?"number":"text"}" placeholder="${o.ph||""}" value="${v}">`;
+    d.innerHTML=`${ok(o)?"":`<span class="badge">butuh ${o.min}+</span>`}<div class="top"><input type="checkbox" class="sw" data-t="${o.flag}" ${st.on[o.flag]?"checked":""} ${ok(o)?"":"disabled"} aria-label="${o.label}"><div><div class="lbl">${o.label}</div><div class="fl">--${o.flag}</div></div></div>${inp}${o.hint?`<div class="hint">${o.hint}</div>`:""}`;
+    $("#grid").appendChild(d);
+  });
+  paint();
+}
+document.addEventListener("click",e=>{const t=e.target.closest(".tab");if(t){cat=t.dataset.c;$("#q").value="";render()}});
+$("#grid").addEventListener("change",e=>{
+  const t=e.target.dataset.t,f=e.target.dataset.f;
+  if(t){st.on[t]=e.target.checked;e.target.closest(".opt").classList.toggle("on",e.target.checked)}
+  if(f){st.val[f]=e.target.value;if(e.target.value&&!st.on[f]){st.on[f]=true;render();return}}
+  paint();
+});
+$("#grid").addEventListener("input",e=>{const f=e.target.dataset.f;if(f&&e.target.tagName==="INPUT"){st.val[f]=e.target.value;if(e.target.value&&!st.on[f]){st.on[f]=true;e.target.closest(".opt").classList.add("on");e.target.closest(".opt").querySelector(".sw").checked=true}paint()}});
+$("#q").oninput=render;$("#ver").oninput=render;
+$("#theme").onclick=()=>{const r=document.documentElement;r.dataset.theme=r.dataset.theme==="dark"?"light":"dark"};
+
+// ---------- LOG + BACKEND BRIDGE ----------
+// Backend Tauri yang diharapkan: adb_run(args)->stdout, scrcpy_start(args), scrcpy_stop(); event "scrcpy-log".
+const log=m=>{const l=$("#log");l.classList.add("show");l.textContent+=m+"\n";l.scrollTop=l.scrollHeight};
+const call=(c,a)=>T?(T.core||T.tauri).invoke(c,a):Promise.reject("Mode preview: jalankan lewat Tauri untuk eksekusi nyata.");
+$("#mode").textContent=T?"MODE NATIVE":"MODE PREVIEW";
+$("#mode").style.background=T?"var(--lime)":"var(--pink)";
+if(T&&T.event)T.event.listen("scrcpy-log",e=>log(e.payload));
+const adb=a=>call("adb_run",{args:a});
+
+async function refresh(){
+  try{const out=await adb(["devices","-l"]);
+    devices=out.split("\n").map(l=>l.trim()).filter(l=>l&&!/^(List of|\*)/.test(l)).map(l=>{const p=l.split(/\s+/);return{id:p[0],state:p[1],info:p.slice(2).join(" ")}});
+  }catch(e){devices=[{id:"DEMO-1234",state:"device",info:"model:Pixel_8 (contoh)"},{id:"192.168.1.20:5555",state:"device",info:"wireless (contoh)"}];}
+  if(!dev&&devices[0])dev=devices[0].id;
+  $("#devs").innerHTML=devices.length?devices.map(d=>`<div class="dev${d.id===dev?" sel":""}" data-id="${d.id}"><span class="dot" style="background:${d.state==="device"?"var(--lime)":"var(--pink)"}"></span><div>${d.id}<small>${d.state} ${d.info}</small></div></div>`).join(""):'<div class="mini">Tidak ada device. Colok USB, aktifkan USB debugging, lalu Refresh.</div>';
+  paint();
+}
+$("#devs").onclick=e=>{const d=e.target.closest(".dev");if(d){dev=dev===d.dataset.id?"":d.dataset.id;refresh()}};
+$("#refresh").onclick=refresh;
+const run=async(a,ok)=>{try{log("adb "+a.join(" "));log(await adb(a));ok&&ok()}catch(e){log(String(e))}};
+$("#connect").onclick=()=>run(["connect",$("#addr").value.trim()],refresh);
+$("#pair").onclick=()=>run(["pair",$("#paddr").value.trim(),$("#pcode").value.trim()]);
+$("#tcpip").onclick=()=>run(["tcpip","5555"]);
+document.querySelectorAll("[data-list]").forEach(b=>b.onclick=async()=>{
+  try{const a=["--list-"+b.dataset.list];if(dev)a.unshift("-s",dev);log("scrcpy "+a.join(" "));log(await call("scrcpy_run_once",{args:a}))}catch(e){log(String(e))}
+});
+$("#launch").onclick=async()=>{try{log("scrcpy "+args().join(" "));await call("scrcpy_start",{args:args()})}catch(e){log(String(e))}};
+$("#stop").onclick=async()=>{try{await call("scrcpy_stop");log("stopped")}catch(e){log(String(e))}};
+$("#copy").onclick=async()=>{const t="scrcpy "+args().join(" ");try{await navigator.clipboard.writeText(t);$("#copy").textContent="Copied"}catch{log(t)}setTimeout(()=>$("#copy").textContent="Copy command",1200)};
+$("#logt").onclick=()=>$("#log").classList.toggle("show");
+
+// ---------- PROFILES ----------
+const P=()=>{try{return JSON.parse(localStorage.getItem("scrdeck.p")||"{}")}catch{return{}}};
+function plist(){const p=P();$("#plist").innerHTML=Object.keys(p).map(k=>`<option>${k}</option>`).join("")||"<option value=''>(kosong)</option>"}
+$("#psave").onclick=()=>{const n=$("#pname").value.trim();if(!n)return;const p=P();p[n]=st;try{localStorage.setItem("scrdeck.p",JSON.stringify(p))}catch{}plist();$("#plist").value=n};
+$("#pload").onclick=()=>{const p=P()[$("#plist").value];if(p){st=JSON.parse(JSON.stringify(p));render()}};
+$("#pdel").onclick=()=>{const p=P();delete p[$("#plist").value];try{localStorage.setItem("scrdeck.p",JSON.stringify(p))}catch{}plist()};
+$("#reset").onclick=()=>{st={on:{},val:{}};render()};
+
+// ---------- IMPORT ----------
+const SHORT={S:"turn-screen-off",w:"stay-awake",t:"show-touches",f:"fullscreen",n:"no-control",N:"no-playback",T:"always-on-top",m:"max-size*",b:"video-bit-rate*",r:"record*",K:"keyboard=uhid",M:"mouse=uhid",G:"gamepad=uhid"};
+$("#impgo").onclick=()=>{
+  const tk=($("#imp").value.match(/"[^"]*"|\S+/g)||[]).map(t=>t.replace(/^"|"$/g,""));
+  st={on:{},val:{}};
+  for(let i=0;i<tk.length;i++){
+    let t=tk[i];if(t==="scrcpy")continue;
+    if(t==="-s"){dev=tk[++i];continue}
+    let f,v;
+    if(t.startsWith("--")){[f,v]=[t.slice(2).split("=")[0],t.includes("=")?t.slice(t.indexOf("=")+1):undefined]}
+    else if(t[0]==="-"&&SHORT[t[1]]){const s=SHORT[t[1]];if(s.endsWith("*")){f=s.slice(0,-1);v=tk[++i]}else if(s.includes("=")){[f,v]=s.split("=")}else f=s}
+    if(!by[f]){log("opsi tidak dikenal: "+t);continue}
+    if(v===undefined&&by[f].type!=="b"&&tk[i+1]&&!tk[i+1].startsWith("-"))v=tk[++i];
+    st.on[f]=true;if(v!==undefined)st.val[f]=v;
+  }
+  render();refresh();
+};
+plist();render();refresh();
+</script>
+</body>
+</html>
